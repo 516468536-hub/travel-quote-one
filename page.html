@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>纯玩零购物·旅游定制报价</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;background:#f0f2f5;color:#333;padding-bottom:70px;-webkit-text-size-adjust:100%;overflow-x:hidden}
+.header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:16px;text-align:center}
+.header h1{font-size:18px;font-weight:600}
+.header p{font-size:12px;opacity:.9;margin-top:2px}
+.ct{max-width:600px;margin:0 auto;padding:10px}
+.card{background:#fff;border-radius:10px;padding:14px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tl{font-size:15px;font-weight:600;margin-bottom:10px;color:#444;border-left:3px solid #667eea;padding-left:8px}
+.fg{margin-bottom:10px}
+.fg label{display:block;font-size:13px;color:#666;margin-bottom:3px;font-weight:500}
+.fg input,.fg select{width:100%;padding:9px 10px;border:1px solid #ddd;border-radius:6px;font-size:14px;outline:none;background:#fafafa;-webkit-appearance:none}
+.fg input:focus,.fg select:focus{border-color:#667eea}
+.fr{display:flex;gap:8px}
+.fr .fg{flex:1}
+.dc-wrap{position:relative;overflow:hidden;border-radius:8px;margin-bottom:8px;touch-action:pan-y}
+.dc{background:#f7f8fc;padding:10px;border:1px solid #e8e8f0;border-radius:8px;position:relative;z-index:1;transition:transform .25s ease;background:#f7f8fc;user-select:none}
+.dc.swiping{transition:none}
+.dc-del-bg{position:absolute;top:0;right:0;width:80px;height:100%;background:#e53935;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border-radius:0 8px 8px 0;z-index:0;flex-direction:column;gap:2px;line-height:1.2}
+.dc-del-bg span{font-size:11px;font-weight:400;opacity:.8}
+.dc-del-btn{position:absolute;top:0;right:0;width:80px;height:100%;z-index:2;border:none;background:#c62828;color:#fff;font-size:14px;font-weight:600;cursor:pointer;border-radius:0 8px 8px 0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:2px;line-height:1.2}
+.dc-del-btn span{font-size:11px;font-weight:400;opacity:.8}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:4px}
+.dt{font-weight:600;font-size:14px;color:#555}
+.dds{font-size:12px;color:#999}
+.sbtn{font-size:12px;padding:5px 10px;border:none;border-radius:5px;cursor:pointer;-webkit-tap-highlight-color:transparent;display:inline-flex;align-items:center;gap:3px}
+.sbtn-blue{background:#e3f2fd;color:#1565c0}
+.sbtn-grn{background:#e8f5e9;color:#2e7d32}
+.aitem{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.aitem .idx{font-size:12px;color:#999;width:40px;flex-shrink:0}
+.aitem select{flex:1;padding:7px 8px;border:1px solid #ddd;border-radius:5px;font-size:13px;background:#fafafa;-webkit-appearance:none}
+.aitem .delx{background:none;border:none;color:#e53935;font-size:18px;cursor:pointer;padding:0 4px}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.btn:active{opacity:.8;transform:scale(.97)}
+.btn-pri{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+.btn-suc{background:linear-gradient(135deg,#43a047,#66bb6a);color:#fff}
+.btn-oul{background:#fff;color:#667eea;border:1.5px solid #667eea}
+.br{display:flex;gap:8px}
+.br .btn{flex:1}
+.rb{background:linear-gradient(135deg,#fff8e1,#fff3e0);border-radius:10px;padding:16px;text-align:center}
+.rp{font-size:30px;font-weight:700;color:#e65100;word-break:break-all}
+.rl{font-size:13px;color:#888}
+.db{font-size:13px;color:#555;line-height:1.7;white-space:pre-wrap;margin-top:10px}
+.sg{display:flex;justify-content:space-between;align-items:center;padding:5px 0}
+.sw{position:relative;width:44px;height:24px;flex-shrink:0}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sl{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#ccc;border-radius:24px;transition:.3s}
+.sl:before{content:"";position:absolute;height:18px;width:18px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.sw input:checked+.sl{background:#667eea}
+.sw input:checked+.sl:before{transform:translateX(20px)}
+.ftr{text-align:center;font-size:11px;color:#aaa;padding:16px;line-height:1.6}
+.toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.82);color:#fff;padding:10px 20px;border-radius:6px;font-size:13px;display:none;z-index:999;max-width:88%;text-align:center}
+.dp-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:999;display:none;align-items:center;justify-content:center;animation:fadeIn .2s}
+.dp-box{background:#fff;border-radius:16px;padding:24px;width:300px;max-width:88vw;text-align:center;animation:scaleIn .2s}
+.dp-box h3{font-size:17px;font-weight:600;color:#333;margin-bottom:16px}
+.dp-box input{width:100%;padding:12px;border:1.5px solid #ddd;border-radius:10px;font-size:16px;text-align:center;outline:none;margin-bottom:16px}
+.dp-box input:focus{border-color:#667eea}
+.dp-btns{display:flex;gap:10px}
+.dp-btns button{flex:1;padding:12px;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer}
+.dp-cancel{background:#f0f0f0;color:#666}
+.dp-confirm{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes scaleIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-color-scheme:dark){
+body{background:#121212;color:#ddd}
+.card{background:#1e1e2e}
+.tl{color:#bbb}
+.fg input,.fg select{background:#2a2a3e;color:#ddd;border-color:#333;border:1px solid #444}
+.dc{background:#2a2a3e;border-color:#333}
+.rb{background:linear-gradient(135deg,#2a2a3e,#1e1e2e)}
+.aitem select{background:#2a2a3e;color:#ddd;border-color:#444}
+.fg label{color:#aaa}
+.dp-box{background:#2a2a3e}
+.dp-box h3{color:#ddd}
+.dp-box input{background:#3a3a4e;color:#ddd;border-color:#555}
+.dp-cancel{background:#3a3a4e;color:#aaa}
+}
+</style>
+</head>
+<body>
+<div class="header">
+<h1>✈️ 纯玩零购物·旅游定制报价</h1>
+<p>自由定制行程（按天选择，每天可多个景点）</p>
+</div>
+<div class="ct">
+
+<div class="card">
+<div class="tl">🗓️ 行程安排</div>
+<div style="font-size:11px;color:#aaa;margin:-6px 0 8px 0;padding-left:10px">👈 左滑卡片可删除该天</div>
+<div id="days"></div>
+<button class="btn btn-oul" onclick="addDay()" style="margin-top:6px">➕ 添加一天</button>
+</div>
+
+<div class="card">
+<div class="tl">⚙️ 基础配置</div>
+<div class="fr">
+<div class="fg"><label>成人人数</label><input type="number" id="adults" value="2" min="1"></div>
+<div class="fg"><label>儿童人数</label><input type="number" id="children" value="0" min="0"></div>
+</div>
+<div class="fr">
+<div class="fg"><label>车辆类型</label><select id="vtype" onchange="onVeh()"></select></div>
+<div class="fg"><label>日租金(元)</label><input type="number" id="vprice" value="300"></div>
+</div>
+<div class="fr">
+<div class="fg"><label>住宿选项</label><select id="htype" onchange="onHot()"></select></div>
+<div class="fg"><label>单价(元/间/晚)</label><input type="number" id="hprice" value="350"></div>
+</div>
+<div class="sg">
+<label style="font-size:13px;color:#666;font-weight:500">🗓️ 旺季（价格上浮）</label>
+<label class="sw"><input type="checkbox" id="isPeak"><span class="sl"></span></label>
+</div>
+<div class="sg">
+<label style="font-size:13px;color:#666;font-weight:500">👨‍💼 全程导游（350元/天）</label>
+<label class="sw"><input type="checkbox" id="needGuide"><span class="sl"></span></label>
+</div>
+</div>
+
+<div class="br">
+<button class="btn btn-pri" onclick="doCalc()">💰 计算总价</button>
+<button class="btn btn-suc" onclick="doSub()">📄 提交报价单</button>
+</div>
+
+<div class="card" id="res" style="display:none">
+<div class="rb"><div class="rl">预估总价</div><div class="rp" id="tp">¥ 0</div></div>
+<div class="db" id="det"></div>
+</div>
+
+<div class="ftr">* 儿童半价仅适用于门票，住宿和车辆按人数计算，导游按天收费。<br>车辆和住宿价格可手动修改。</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="dp-overlay" id="dpOverlay">
+<div class="dp-box">
+<h3>📅 选择日期</h3>
+<input type="date" id="dpInput">
+<div class="dp-btns">
+<button class="dp-cancel" onclick="closeDP()">取消</button>
+<button class="dp-confirm" onclick="confirmDP()">确定</button>
+</div>
+</div>
+</div>
+
+<script>
+var ATTRS=[],ATN=[],HOTELS=[],HMAP={},VMAP={"五座车":300,"七座车":500};
+var days=[];
+var TODAY=new Date();TODAY.setHours(0,0,0,0);
+function fd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+// ========== 左滑删除（左滑露出按钮，右滑/点击/2秒自动收回）==========
+function initSwipe(el,idx){
+  var startX=0,revealed=false,autoTimer=null;
+  var delZone=80;
+  var wrap=el.parentNode;
+  var delBtn=wrap.querySelector('.dc-del-btn');
+  var resetFlag=false;
+  function doReset(){
+    resetFlag=true;
+    el.style.transform='translateX(0)';
+    if(delBtn)delBtn.style.display='none';
+    if(autoTimer){clearTimeout(autoTimer);autoTimer=null;}
+    setTimeout(function(){revealed=false;resetFlag=false;},50);
+  }
+  el.addEventListener('touchstart',function(e){
+    startX=e.touches[0].clientX;
+    el.classList.add('swiping');
+  },{passive:true});
+  el.addEventListener('touchmove',function(e){
+    var dx=e.touches[0].clientX-startX;
+    if(revealed){
+      if(resetFlag)return;
+      dx+=delZone;
+      if(dx>delZone)dx=delZone;
+      if(dx<0)dx=0;
+      el.style.transform='translateX('+(dx-delZone)+'px)';
+    }else{
+      if(dx>0)dx=0;
+      if(dx<-delZone)dx=-delZone;
+      el.style.transform='translateX('+dx+'px)';
+    }
+  },{passive:true});
+  el.addEventListener('touchend',function(e){
+    el.classList.remove('swiping');
+    if(resetFlag){doReset();return;}
+    if(!revealed){
+      var dx=e.changedTouches[0].clientX-startX;
+      if(dx<-50){
+        revealed=true;
+        el.style.transform='translateX(-'+delZone+'px)';
+        delBtn.style.display='flex';
+        if(autoTimer)clearTimeout(autoTimer);
+        autoTimer=setTimeout(function(){doReset();},2000);
+      }else{
+        el.style.transform='translateX(0)';
+      }
+    }else{
+      var dx=e.changedTouches[0].clientX-startX;
+      if(dx>30){
+        doReset();
+      }else{
+        el.style.transform='translateX(-'+delZone+'px)';
+      }
+    }
+  },{passive:true});
+  el.addEventListener('click',function(e){
+    if(revealed&&!e.target.closest('.dc-del-btn')){
+      e.stopPropagation();
+      doReset();
+    }
+  });
+}
+
+function delDay(i){
+  days.splice(i,1);
+  render();
+}
+
+// ========== 日期选择弹窗 ==========
+var pendingDayIdx=-1;
+function pkDt(i){
+  pendingDayIdx=i;
+  var input=document.getElementById('dpInput');
+  input.value=days[i].ds||fd(TODAY);
+  input.min=fd(TODAY);
+  document.getElementById('dpOverlay').style.display='flex';
+}
+function closeDP(){
+  document.getElementById('dpOverlay').style.display='none';
+  pendingDayIdx=-1;
+}
+function confirmDP(){
+  var val=document.getElementById('dpInput').value;
+  if(!val){closeDP();return}
+  var parts=val.split('-');
+  var dt=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+  if(dt<TODAY){toast('不能选择今天之前的日期，请重新选择');return}
+  days[pendingDayIdx].dt=dt;
+  days[pendingDayIdx].ds=fd(dt);
+  closeDP();
+  render();
+}
+document.getElementById('dpOverlay').addEventListener('click',function(e){
+  if(e.target===this)closeDP();
+});
+
+// ========== 渲染行程 ==========
+function render(){
+  var el=document.getElementById("days");
+  if(!days.length){el.innerHTML='<div style="color:#aaa;text-align:center;padding:20px;font-size:13px">暂无行程，请点击下方"添加一天"</div>';return}
+  var h="";
+  for(var i=0;i<days.length;i++){
+    var d=days[i];
+    var ds=d.ds||"未选择日期";
+    h+='<div class="dc-wrap">';
+    h+='<div class="dc-del-bg">🗑️<span>删除</span></div>';
+    h+='<button class="dc-del-btn" onclick="delDay('+i+')">🗑️<span>删除</span></button>';
+    h+='<div class="dc" id="dc_'+i+'">';
+    h+='<div class="dh"><span class="dt">第'+(i+1)+'天</span><span class="dds">'+ds+'</span></div>';
+    h+='<div style="margin-bottom:6px">';
+    h+='<button class="sbtn sbtn-blue" onclick="pkDt('+i+')">📅 选择日期</button>';
+    h+='</div>';
+    for(var j=0;j<d.attrs.length;j++){
+      (function(di,ji,an){
+        h+='<div class="aitem">';
+        h+='<span class="idx">行程'+(ji+1)+'</span>';
+        h+='<select onchange="upAttr('+di+','+ji+',this.value)">';
+        h+='<option value="">请选择景点</option>';
+        for(var k=0;k<ATN.length;k++){
+          h+='<option value="'+ATN[k].replace(/"/g,"&quot;")+'"'+(ATN[k]===an?' selected':'')+'>'+ATN[k]+'</option>';
+        }
+        h+='</select>';
+        h+='<button class="delx" onclick="rmAttr('+di+','+ji+')">×</button></div>';
+      })(i,j,d.attrs[j]);
+    }
+    h+='<button class="sbtn sbtn-grn" onclick="addAttr('+i+')" style="margin-top:2px">+ 添加景点</button>';
+    h+='</div></div>';
+  }
+  el.innerHTML=h;
+  for(var i=0;i<days.length;i++){
+    var dc=document.getElementById('dc_'+i);
+    if(dc)initSwipe(dc,i);
+  }
+}
+
+function addDay(){
+  var d=new Date();
+  if(days.length>0){var lst=days[days.length-1].dt;if(lst)d=new Date(lst.getTime()+86400000)}
+  days.push({dt:d,ds:fd(d),attrs:["野象谷（门票+观光车）","傣秀（普票）"]});
+  render();
+}
+function addAttr(i){
+  var use=ATN[0];
+  for(var k=0;k<ATN.length;k++){if(days[i].attrs.indexOf(ATN[k])===-1){use=ATN[k];break}}
+  days[i].attrs.push(use);render()
+}
+function rmAttr(di,ji){days[di].attrs.splice(ji,1);render()}
+function upAttr(di,ji,v){days[di].attrs[ji]=v}
+function onVeh(){var v=document.getElementById("vtype").value;if(VMAP[v]!==undefined)document.getElementById("vprice").value=VMAP[v]}
+function onHot(){var v=document.getElementById("htype").value;if(HMAP[v]!==undefined)document.getElementById("hprice").value=HMAP[v]}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.style.display="block";setTimeout(function(){t.style.display="none"},2500)}
+function allAttr(){var a=[];for(var i=0;i<days.length;i++){for(var j=0;j<days[i].attrs.length;j++){var x=days[i].attrs[j];if(x&&a.indexOf(x)===-1)a.push(x)}}return a}
+
+function doCalc(){
+  if(!days.length){toast("请至少添加一天行程");return}
+  var all=allAttr();if(!all.length){toast("请至少选择一个景点");return}
+  var peak=document.getElementById("isPeak").checked;
+  var ad=parseInt(document.getElementById("adults").value)||0;
+  var ch=parseInt(document.getElementById("children").value)||0;
+  var vp=parseFloat(document.getElementById("vprice").value)||0;
+  var hp=parseFloat(document.getElementById("hprice").value)||0;
+  var ng=document.getElementById("needGuide").checked;
+  var vt=document.getElementById("vtype").value;
+  var hn=document.getElementById("htype").value;
+  if(!vt||!hn){toast("请选择车辆和住宿");return}
+  if(ad<0||ch<0||vp<=0||hp<=0){toast("请输入有效数字");return}
+  fetch("/api/calc",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({a:all,p:peak,ad:ad,ch:ch,dy:days.length,vp:vp,hp:hp,ng:ng})})
+  .then(function(r){return r.json()})
+  .then(function(d){
+    document.getElementById("tp").textContent="¥ "+Number(d.t).toLocaleString();
+    document.getElementById("det").textContent=d.dt;
+    document.getElementById("res").style.display="block";
+    document.getElementById("res").scrollIntoView({behavior:"smooth"});
+  })
+  .catch(function(e){toast("计算失败，请重试")});
+}
+
+function doSub(){
+  if(!days.length){toast("请至少添加一天行程");return}
+  var all=allAttr();if(!all.length){toast("请至少选择一个景点后再提交");return}
+  var peak=document.getElementById("isPeak").checked;
+  var ad=parseInt(document.getElementById("adults").value)||0;
+  var ch=parseInt(document.getElementById("children").value)||0;
+  var vt=document.getElementById("vtype").value;
+  var vp=parseFloat(document.getElementById("vprice").value)||0;
+  var hn=document.getElementById("htype").value;
+  var hp=parseFloat(document.getElementById("hprice").value)||0;
+  var ng=document.getElementById("needGuide").checked;
+  var dp=[];for(var i=0;i<days.length;i++){dp.push({dt:days[i].ds,attrs:days[i].attrs})}
+  fetch("/api/submit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dd:dp,p:peak,ad:ad,ch:ch,dy:days.length,vt:vt,vp:vp,hn:hn,hp:hp,ng:ng})})
+  .then(function(r){return r.json()})
+  .then(function(d){
+    if(d.ok){toast("✅ 报价单已保存");
+      document.getElementById("tp").textContent="¥ "+Number(d.t).toLocaleString();
+      document.getElementById("det").textContent=d.txt;
+      document.getElementById("res").style.display="block";
+    }else{toast("❌ 提交失败")}
+  })
+  .catch(function(e){toast("提交失败，请重试")});
+}
+
+fetch("/api/data").then(function(r){return r.json()}).then(function(d){
+  ATTRS=d.at;ATN=d.an;HOTELS=d.ho;
+  for(var i=0;i<HOTELS.length;i++){HMAP[HOTELS[i].name]=HOTELS[i].price}
+  var sel1=document.getElementById("vtype");
+  ["五座车","七座车"].forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v;sel1.appendChild(o)});
+  var sel2=document.getElementById("htype");
+  for(var i=0;i<HOTELS.length;i++){var o=document.createElement("option");o.value=HOTELS[i].name;o.textContent=HOTELS[i].name;sel2.appendChild(o)}
+  var td=new Date();days.push({dt:new Date(td),ds:fd(td),attrs:["野象谷（门票+观光车）","傣秀（普票）"]});
+  var t2=new Date(td);t2.setDate(t2.getDate()+1);days.push({dt:t2,ds:fd(t2),attrs:[]});
+  onVeh();onHot();render();
+}).catch(function(e){toast("数据加载失败，请刷新页面")});
+</script>
+</body>
+</html>

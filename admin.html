@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>管理后台 - 旅游报价</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f2f5;color:#333;padding-bottom:80px}
+.login-page{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:20px;background:linear-gradient(135deg,#667eea 0,#764ba2 100%)}
+.login-box{background:#fff;border-radius:16px;padding:40px 30px;width:100%;max-width:360px;box-shadow:0 10px 40px rgba(0,0,0,.15)}
+.login-box h1{text-align:center;font-size:22px;color:#333;margin-bottom:8px}
+.login-box p{text-align:center;color:#888;font-size:13px;margin-bottom:24px}
+.login-box input{width:100%;padding:14px 16px;border:2px solid #e8e8e8;border-radius:10px;font-size:15px;outline:none;transition:border-color .2s}
+.login-box input:focus{border-color:#667eea}
+.login-box .btn{margin-top:16px;width:100%;padding:14px;background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer}
+.login-box .btn:hover{opacity:.92}
+.login-box .error{color:#e74c3c;font-size:13px;margin-top:12px;text-align:center;display:none}
+.header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px 16px 60px;position:relative}
+.header h1{font-size:18px;font-weight:600}
+.header p{font-size:12px;opacity:.85;margin-top:4px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:20px 16px 4px;margin-top:0}
+.card{background:#fff;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.card .num{font-size:24px;font-weight:700;color:#667eea;margin-bottom:4px}
+.card .label{font-size:12px;color:#888}
+.section{margin:20px 16px}
+.section h2{font-size:16px;font-weight:600;margin-bottom:12px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #eee;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.nav a{flex:1;text-align:center;padding:10px 4px 8px;color:#888;text-decoration:none;font-size:11px;transition:color .2s}
+.nav a.active{color:#667eea;font-weight:600}
+.nav a .icon{display:block;font-size:20px;margin-bottom:2px}
+.page{display:none}
+.page.active{display:block}
+.tabs{display:flex;background:#fff;border-radius:12px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.tabs .tab{flex:1;text-align:center;padding:12px 8px;cursor:pointer;font-size:13px;color:#666;transition:all .2s;border-bottom:2px solid transparent}
+.tabs .tab.active{color:#667eea;border-bottom-color:#667eea;font-weight:600}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.table-wrap{background:#fff;border-radius:12px;overflow-x:auto;box-shadow:0 1px 4px rgba(0,0,0,.06);-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;text-align:left;border-bottom:1px solid #f0f0f0;font-size:12px;word-break:break-all}
+th{background:#fafafa;color:#666;font-weight:600;font-size:12px}
+td input{width:100%;padding:6px 8px;border:1px solid #ddd;border-radius:6px;font-size:13px;outline:none}
+td input:focus{border-color:#667eea}
+.btn-sm{padding:4px 12px;border:none;border-radius:6px;font-size:12px;cursor:pointer;color:#fff}
+.btn-sm.danger{background:#e74c3c}
+.btn-sm.primary{background:#667eea}
+.btn-sm.success{background:#27ae60}
+.btn-sm:hover{opacity:.85}
+.add-form{background:#fff;border-radius:12px;padding:16px;margin-top:12px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.add-form .row{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.add-form .row input{flex:1;min-width:80px;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;outline:none}
+.add-form .row input:focus{border-color:#667eea}
+.add-form .btn{width:100%;padding:10px;background:#667eea;color:#fff;border:none;border-radius:8px;font-size:14px;cursor:pointer}
+.add-form .btn:hover{opacity:.9}
+.quote-item{background:#fff;border-radius:12px;margin-bottom:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.quote-hdr{padding:14px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.quote-hdr .time{font-size:12px;color:#888}
+.quote-hdr .summ{font-size:13px;color:#333;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quote-hdr .arrow{font-size:12px;color:#aaa;transition:transform .2s}
+.quote-hdr .arrow.open{transform:rotate(180deg)}
+.quote-body{display:none;padding:0 16px 14px;font-size:12px;color:#555;white-space:pre-wrap;line-height:1.6;border-top:1px solid #f0f0f0;padding-top:12px;max-height:400px;overflow-y:auto}
+.quote-body.show{display:block}
+.empty{text-align:center;color:#aaa;padding:40px 20px;font-size:14px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.stats-grid .card{text-align:center}
+.top10{background:#fff;border-radius:12px;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.06);margin-top:12px}
+.top10-item{display:flex;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #f0f0f0;font-size:13px}
+.top10-item:last-child{border-bottom:none}
+.top10-item .rank{color:#888;width:28px}
+.top10-item .rank.top3{color:#667eea;font-weight:700}
+.toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.8);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;z-index:999;display:none;animation:fadeIn .3s}
+@keyframes fadeIn{from{opacity:0;transform:translateX(-50%) translateY(-10px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+.save-all-btn{display:block;width:100%;padding:12px;background:#27ae60;color:#fff;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;margin-bottom:16px}
+.save-all-btn:hover{opacity:.9}
+@media(max-width:500px){.cards{grid-template-columns:repeat(3,1fr);gap:6px}.card{padding:14px 6px}.card .num{font-size:18px}.card .label{font-size:11px}th,td{padding:6px 4px;font-size:11px}td input{padding:4px 4px;font-size:11px;min-width:50px}}
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<!-- Login Page -->
+<div id="page-login" class="login-page">
+<div class="login-box">
+<h1>管理后台</h1>
+<p>旅游报价管理系统</p>
+<input type="password" id="login-pw" placeholder="请输入管理密码" onkeydown="if(event.key==='Enter')doLogin()">
+<button class="btn" onclick="doLogin()">登 录</button>
+<div class="error" id="login-error">密码错误，请重试</div>
+</div>
+</div>
+
+<!-- Main App -->
+<div id="page-main" style="display:none">
+<div class="header">
+<h1>管理后台</h1>
+<p id="header-sub">系统概览</p>
+</div>
+
+<!-- Dashboard -->
+<div id="tab-dashboard" class="page active">
+<div class="cards" id="dashboard-cards"></div>
+<div class="section">
+<h2>热门景点排行 Top 10</h2>
+<div class="top10" id="top10-list"></div>
+</div>
+</div>
+
+<!-- Prices -->
+<div id="tab-prices" class="page">
+<div class="section">
+<button class="save-all-btn" onclick="saveAllPrices()">💾 保存所有修改</button>
+<div class="tabs">
+<div class="tab active" onclick="switchPriceTab('attractions',this)">景点门票</div>
+<div class="tab" onclick="switchPriceTab('hotels',this)">酒店</div>
+<div class="tab" onclick="switchPriceTab('vehicles',this)">车型</div>
+</div>
+
+<div id="ptab-attractions" class="tab-content active">
+<div class="table-wrap">
+<table><thead><tr><th>名称</th><th style="width:70px">淡季</th><th style="width:70px">旺季</th><th style="width:60px">操作</th></tr></thead>
+<tbody id="atable-body"></tbody></table></div>
+<div class="add-form">
+<div class="row">
+<input id="add-aname" placeholder="景点名称">
+<input id="add-alow" type="number" placeholder="淡季价">
+<input id="add-ahigh" type="number" placeholder="旺季价">
+</div>
+<button class="btn" onclick="addAttraction()">+ 添加景点</button>
+</div>
+</div>
+
+<div id="ptab-hotels" class="tab-content">
+<div class="table-wrap">
+<table><thead><tr><th>名称</th><th style="width:80px">价格</th><th style="width:60px">操作</th></tr></thead>
+<tbody id="htable-body"></tbody></table></div>
+<div class="add-form">
+<div class="row">
+<input id="add-hname" placeholder="酒店名称">
+<input id="add-hprice" type="number" placeholder="价格">
+</div>
+<button class="btn" onclick="addHotel()">+ 添加酒店</button>
+</div>
+</div>
+
+<div id="ptab-vehicles" class="tab-content">
+<div class="table-wrap">
+<table><thead><tr><th>名称</th><th style="width:80px">日租金</th><th style="width:60px">操作</th></tr></thead>
+<tbody id="vtable-body"></tbody></table></div>
+<div class="add-form">
+<div class="row">
+<input id="add-vname" placeholder="车型名称">
+<input id="add-vprice" type="number" placeholder="日租金">
+</div>
+<button class="btn" onclick="addVehicle()">+ 添加车型</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Quotes -->
+<div id="tab-quotes" class="page">
+<div class="section" id="quotes-list"></div>
+</div>
+
+<!-- Stats -->
+<div id="tab-stats" class="page">
+<div class="section">
+<div class="stats-grid" id="stats-cards"></div>
+</div>
+<div class="section">
+<h2>景点热度排行</h2>
+<div class="top10" id="stats-top10"></div>
+</div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="nav">
+<a href="#" class="active" onclick="switchTab('dashboard',this)"><span class="icon">📊</span>概览</a>
+<a href="#" onclick="switchTab('prices',this)"><span class="icon">💰</span>价格管理</a>
+<a href="#" onclick="switchTab('quotes',this)"><span class="icon">📋</span>报价记录</a>
+<a href="#" onclick="switchTab('stats',this)"><span class="icon">📈</span>使用统计</a>
+</div>
+</div>
+
+<script>
+// ==================== State ====================
+let pricesData = null;
+let currentPrices = { attractions: [], hotels: [], vehicles: [] };
+
+// ==================== Login ====================
+function doLogin() {
+  const pw = document.getElementById('login-pw').value;
+  fetch('/api/admin/login', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({password: pw})
+  }).then(r=>r.json()).then(d => {
+    if (d.ok) {
+      sessionStorage.setItem('admin_logged', '1');
+      showMain();
+    } else {
+      document.getElementById('login-error').style.display = 'block';
+    }
+  });
+}
+
+function checkLogin() {
+  if (sessionStorage.getItem('admin_logged') === '1') {
+    showMain();
+  }
+}
+
+function showMain() {
+  document.getElementById('page-login').style.display = 'none';
+  document.getElementById('page-main').style.display = 'block';
+  loadDashboard();
+  loadPrices();
+  loadQuotes();
+  loadStats();
+}
+
+// ==================== Toast ====================
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2000);
+}
+
+// ==================== Tab Switching ====================
+function switchTab(name, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.nav a').forEach(a => a.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('header-sub').textContent = 
+    name === 'dashboard' ? '系统概览' : 
+    name === 'prices' ? '价格管理' :
+    name === 'quotes' ? '报价记录' : '使用统计';
+  if (name === 'prices') loadPrices();
+  if (name === 'quotes') loadQuotes();
+  if (name === 'stats') loadStats();
+}
+
+function switchPriceTab(name, el) {
+  document.querySelectorAll('.tabs .tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('ptab-' + name).classList.add('active');
+}
+
+// ==================== Dashboard ====================
+function loadDashboard() {
+  fetch('/api/admin/stats').then(r=>r.json()).then(d => {
+    document.getElementById('dashboard-cards').innerHTML =
+      '<div class="card"><div class="num">' + d.today_visits + '</div><div class="label">今日访问</div></div>' +
+      '<div class="card"><div class="num">' + d.total_quotes + '</div><div class="label">报价单数</div></div>' +
+      '<div class="card"><div class="num">' + d.total_attractions + '</div><div class="label">景点总数</div></div>';
+    const top = d.top_attractions || [];
+    const el = document.getElementById('top10-list');
+    if (top.length === 0) {
+      el.innerHTML = '<div class="empty">暂无数据，生成报价单后显示</div>';
+    } else {
+      el.innerHTML = top.map((item, i) =>
+        '<div class="top10-item"><span><span class="rank ' + (i<3?'top3':'') + '">' + (i+1) + '</span>' + item.name + '</span><span>' + item.count + '次</span></div>'
+      ).join('');
+    }
+  });
+}
+
+// ==================== Price Management ====================
+function loadPrices() {
+  fetch('/api/admin/prices').then(r=>r.json()).then(d => {
+    currentPrices = {
+      attractions: JSON.parse(JSON.stringify(d.attractions || [])),
+      hotels: JSON.parse(JSON.stringify(d.hotels || [])),
+      vehicles: JSON.parse(JSON.stringify(d.vehicles || []))
+    };
+    renderAttractions();
+    renderHotels();
+    renderVehicles();
+  });
+}
+
+function renderAttractions() {
+  const tbody = document.getElementById('atable-body');
+  tbody.innerHTML = currentPrices.attractions.map((a, i) =>
+    '<tr><td><input value="' + esc(a.name) + '" onchange="currentPrices.attractions[' + i + '].name=this.value"></td>' +
+    '<td><input value="' + a.low + '" type="number" onchange="currentPrices.attractions[' + i + '].low=Number(this.value)"></td>' +
+    '<td><input value="' + a.high + '" type="number" onchange="currentPrices.attractions[' + i + '].high=Number(this.value)"></td>' +
+    '<td><button class="btn-sm danger" onclick="deleteAttraction(' + i + ')">删除</button></td></tr>'
+  ).join('');
+}
+
+function renderHotels() {
+  const tbody = document.getElementById('htable-body');
+  tbody.innerHTML = currentPrices.hotels.map((h, i) =>
+    '<tr><td><input value="' + esc(h.name) + '" onchange="currentPrices.hotels[' + i + '].name=this.value"></td>' +
+    '<td><input value="' + h.price + '" type="number" onchange="currentPrices.hotels[' + i + '].price=Number(this.value)"></td>' +
+    '<td><button class="btn-sm danger" onclick="deleteHotel(' + i + ')">删除</button></td></tr>'
+  ).join('');
+}
+
+function renderVehicles() {
+  const tbody = document.getElementById('vtable-body');
+  tbody.innerHTML = currentPrices.vehicles.map((v, i) =>
+    '<tr><td><input value="' + esc(v.name) + '" onchange="currentPrices.vehicles[' + i + '].name=this.value"></td>' +
+    '<td><input value="' + v.price + '" type="number" onchange="currentPrices.vehicles[' + i + '].price=Number(this.value)"></td>' +
+    '<td><button class="btn-sm danger" onclick="deleteVehicle(' + i + ')">删除</button></td></tr>'
+  ).join('');
+}
+
+function saveAllPrices() {
+  fetch('/api/admin/prices', {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify(currentPrices)
+  }).then(r=>r.json()).then(d => {
+    if (d.ok) {
+      // Sync to memory
+      fetch('/api/admin/sync-data', {method:'POST', headers:{'Content-Type':'application/json'}, body:'{}'})
+      .then(r=>r.json()).then(() => {
+        toast('价格已保存并同步');
+        loadPrices();
+      });
+    }
+  });
+}
+
+function addAttraction() {
+  const name = document.getElementById('add-aname').value.trim();
+  const low = Number(document.getElementById('add-alow').value) || 0;
+  const high = Number(document.getElementById('add-ahigh').value) || 0;
+  if (!name) { toast('请输入景点名称'); return; }
+  fetch('/api/admin/attractions/add', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, low, high})
+  }).then(r=>r.json()).then(d => {
+    if (d.ok) {
+      document.getElementById('add-aname').value = '';
+      document.getElementById('add-alow').value = '';
+      document.getElementById('add-ahigh').value = '';
+      toast('景点已添加');
+      loadPrices();
+      loadDashboard();
+    }
+  });
+}
+
+function deleteAttraction(idx) {
+  if (!confirm('确定删除此景点？')) return;
+  const name = currentPrices.attractions[idx].name;
+  fetch('/api/admin/attractions/delete', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name})
+  }).then(r=>r.json()).then(d => {
+    if (d.ok) { toast('已删除'); loadPrices(); loadDashboard(); }
+  });
+}
+
+function addHotel() {
+  const name = document.getElementById('add-hname').value.trim();
+  const price = Number(document.getElementById('add-hprice').value) || 0;
+  if (!name) { toast('请输入酒店名称'); return; }
+  fetch('/api/admin/hotels/add', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, price})
+  }).then(r=>r.json()).then(d => {
+    if (d.ok) {
+      document.getElementById('add-hname').value = '';
+      document.getElementById('add-hprice').value = '';
+      toast('酒店已添加');
+      loadPrices();
+    }
+  });
+}
+
+function deleteHotel(idx) {
+  if (!confirm('确定删除此酒店？')) return;
+  const name = currentPrices.hotels[idx].name;
+  fetch('/api/admin/hotels/delete', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name})
+  }).then(r=>r.json()).then(d => {
+    if (d.ok) { toast('已删除'); loadPrices(); }
+  });
+}
+
+function addVehicle() {
+  const name = document.getElementById('add-vname').value.trim();
+  const price = Number(document.getElementById('add-vprice').value) || 0;
+  if (!name) { toast('请输入车型名称'); return; }
+  fetch('/api/admin/vehicles/add', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name, price})
+  }).then(r=>r.json()).then(d => {
+    if (d.ok) {
+      document.getElementById('add-vname').value = '';
+      document.getElementById('add-vprice').value = '';
+      toast('车型已添加');
+      loadPrices();
+    }
+  });
+}
+
+function deleteVehicle(idx) {
+  if (!confirm('确定删除此车型？')) return;
+  const name = currentPrices.vehicles[idx].name;
+  fetch('/api/admin/vehicles/delete', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({name})
+  }).then(r=>r.json()).then(d => {
+    if (d.ok) { toast('已删除'); loadPrices(); }
+  });
+}
+
+// ==================== Quotes ====================
+function loadQuotes() {
+  fetch('/api/admin/quotes').then(r=>r.json()).then(d => {
+    const list = d.quotes || [];
+    const el = document.getElementById('quotes-list');
+    if (list.length === 0) {
+      el.innerHTML = '<div class="empty">暂无报价记录</div>';
+      return;
+    }
+    el.innerHTML = list.map((q, i) =>
+      '<div class="quote-item"><div class="quote-hdr" onclick="toggleQuote(this)">' +
+      '<div><div class="time">' + q.time + '</div><div class="summ">' + esc(q.summary || q.filename) + '</div></div>' +
+      '<div class="arrow">▼</div></div>' +
+      '<div class="quote-body" id="qbody-' + i + '">加载中...</div></div>'
+    ).join('');
+    // Load details on demand
+    window._quoteDetails = list;
+  });
+}
+
+function toggleQuote(hdr) {
+  const body = hdr.nextElementSibling;
+  const arrow = hdr.querySelector('.arrow');
+  if (body.classList.contains('show')) {
+    body.classList.remove('show');
+    arrow.classList.remove('open');
+  } else {
+    body.classList.add('show');
+    arrow.classList.add('open');
+    if (body.textContent === '加载中...') {
+      const idx = Array.from(document.querySelectorAll('.quote-body')).indexOf(body);
+      const q = window._quoteDetails[idx];
+      if (q) {
+        fetch('/api/admin/quotes/detail?filename=' + encodeURIComponent(q.filename))
+        .then(r=>r.json()).then(d => {
+          if (d.ok) body.textContent = d.content;
+          else body.textContent = '加载失败';
+        });
+      }
+    }
+  }
+}
+
+// ==================== Stats ====================
+function loadStats() {
+  fetch('/api/admin/stats').then(r=>r.json()).then(d => {
+    document.getElementById('stats-cards').innerHTML =
+      '<div class="card"><div class="num">' + d.total_visits + '</div><div class="label">总访问量</div></div>' +
+      '<div class="card"><div class="num">' + d.total_quotes + '</div><div class="label">总报价单数</div></div>';
+    const top = d.top_attractions || [];
+    const el = document.getElementById('stats-top10');
+    if (top.length === 0) {
+      el.innerHTML = '<div class="empty">暂无数据</div>';
+    } else {
+      el.innerHTML = top.map((item, i) =>
+        '<div class="top10-item"><span><span class="rank ' + (i<3?'top3':'') + '">' + (i+1) + '</span>' + item.name + '</span><span>' + item.count + '次</span></div>'
+      ).join('');
+    }
+  });
+}
+
+// ==================== Utilities ====================
+function esc(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ==================== Init ====================
+checkLogin();
+</script>
+</body>
+</html>
